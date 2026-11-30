@@ -21,20 +21,23 @@
             -webkit-font-smoothing: antialiased;
             overflow-x: hidden;
         }
+        body.modal-open { overflow: hidden !important; }
         .arabic-text { font-family: 'Amiri', serif; }
 
         .islamic-bg {
             background: linear-gradient(135deg, #022c22 0%, #065f46 48%, #0f766e 82%, #1e1b4b 100%);
             color: #ffffff;
+            position: relative;
         }
+
         .next-swalath-countdown-box {
             background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 52%, #db2777 100%);
             border: 2px solid #f472b6;
             box-shadow: 0 10px 25px -5px rgba(124, 58, 237, 0.55);
             color: #ffffff;
         }
-        .waqth-card-active { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important; border: 2px solid #fde047 !important; color: #022c22 !important; }
-        .waqth-card-next { background: linear-gradient(135deg, #6366f1 0%, #9333ea 55%, #ec4899 100%) !important; border: 2px solid #f9a8d4 !important; color: #ffffff !important; transform: translateY(-2px); }
+        .waqth-card-active { background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important; border: 2px solid #fde047 !important; color: #022c22 !important; box-shadow: 0 8px 20px -4px rgba(245, 158, 11, 0.5); }
+        .waqth-card-next { background: linear-gradient(135deg, #6366f1 0%, #9333ea 55%, #ec4899 100%) !important; border: 2px solid #f9a8d4 !important; color: #ffffff !important; box-shadow: 0 10px 24px -4px rgba(147, 51, 234, 0.55); transform: translateY(-2px); }
         .waqth-card-open { background: rgba(16, 185, 129, 0.22); border: 1px solid rgba(52, 211, 153, 0.45); color: #ecfdf5; }
         .waqth-card-wait { background: rgba(15, 23, 42, 0.42); border: 1px solid rgba(255, 255, 255, 0.14); color: #cbd5e1; }
 
@@ -50,14 +53,16 @@
         .modern-btn {
             display: inline-flex; align-items: center; justify-content: center; gap: 8px;
             padding: 10px 16px; border-radius: 14px; font-weight: 800; font-size: 13px;
-            border: 1px solid transparent; cursor: pointer; transition: transform 0.15s ease;
-            line-height: 1.2;
+            border: 1px solid transparent; cursor: pointer; transition: transform 0.15s ease, background-color 0.15s ease;
+            text-decoration: none; line-height: 1.2;
         }
         .modern-btn:hover { transform: translateY(-1px); }
         .modern-btn:active { transform: translateY(0); }
+        .modern-btn-gold { background: linear-gradient(135deg, #fde047 0%, #f59e0b 55%, #d97706 100%); color: #022c22; box-shadow: 0 6px 16px -4px rgba(245, 158, 11, 0.45); }
         .modern-btn-glass { background: rgba(255, 255, 255, 0.16); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.28); }
         .modern-btn-emerald { background: linear-gradient(135deg, #10b981 0%, #059669 60%, #047857 100%); color: #ffffff; box-shadow: 0 6px 16px -4px rgba(5, 150, 105, 0.35); }
         .modern-btn-indigo { background: linear-gradient(135deg, #6366f1 0%, #4f46e5 60%, #3730a3 100%); color: #ffffff; box-shadow: 0 6px 16px -4px rgba(79, 70, 229, 0.45); }
+        .modern-btn-rose { background: linear-gradient(135deg, #f43f5e 0%, #e11d48 60%, #be123c 100%); color: #ffffff; box-shadow: 0 6px 16px -4px rgba(225, 29, 72, 0.45); }
 
         .modern-card {
             background: #ffffff; border-radius: 24px; border: 1px solid #cbd5e1;
@@ -95,6 +100,11 @@
         .paper-grid tr:hover td { background-color: #f0fdf4; }
         .paper-grid tr.locked-old-row td { background-color: #f8fafc; }
 
+        .student-link-card {
+            background: #ffffff; border: 1px solid #cbd5e1; border-radius: 20px;
+            padding: 16px; display: flex; flex-direction: column; gap: 12px;
+        }
+
         .mobile-bottom-dock {
             display: none; position: fixed; bottom: 12px; left: 12px; right: 12px; z-index: 120;
             background: #022c22; border: 1px solid rgba(251, 191, 36, 0.45); border-radius: 22px;
@@ -115,11 +125,17 @@
             .modern-card { padding: 16px; border-radius: 20px; }
             .paper-grid { height: auto !important; max-height: none !important; border-radius: 18px; }
             .paper-grid > div:last-child { overflow: visible !important; }
+            .modern-header-row { min-height: 64px; padding: 8px 0; }
         }
         @media (max-width: 420px) {
             .modern-btn { padding: 8px 12px; font-size: 11px; border-radius: 11px; }
             .id-badge { font-size: 10px; padding: 3px 8px; }
         }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
 
         .loader { border: 4px solid #e2e8f0; border-top: 4px solid #059669; border-radius: 50%; width: 44px; height: 44px; animation: spin 0.8s linear infinite; }
         @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
@@ -171,7 +187,18 @@
                 </div>
 
                 <!-- Right Actions (Hidden automatically in Personal Student Sheet link) -->
-                <div id="header-right-actions" class="flex items-center gap-2 sm:gap-2.5 flex-wrap">
+                <div id="header-right-actions" class="flex items-center gap-2 flex-wrap">
+                    <button id="btn-header-9pm-reminders" onclick="openNightReminderModal(true)" class="hidden modern-btn modern-btn-rose relative" title="9:00 PM Night WhatsApp Reminder for Unmarked Students">
+                        <i class="fa-solid fa-bell"></i>
+                        <span>9:00 PM Reminder</span>
+                        <span id="pending-reminder-count-badge" class="bg-yellow-300 text-rose-950 text-[10px] font-extrabold px-2 py-0.5 rounded-full">0</span>
+                    </button>
+
+                    <button id="btn-header-send-links" onclick="openClassLinksModal()" class="hidden modern-btn modern-btn-gold" title="Save Student Phone Numbers & Send Links">
+                        <i class="fa-solid fa-phone-volume"></i>
+                        <span>Save Numbers & Links</span>
+                    </button>
+
                     <button id="btn-header-date-lock" onclick="openDateLockModal()" class="hidden modern-btn modern-btn-indigo" title="Lock Old Dates for Students">
                         <i class="fa-solid fa-calendar-xmark"></i>
                         <span>Lock Old Dates</span>
@@ -279,7 +306,7 @@
             <div id="paper-sheets-container" class="sheets-grid"></div>
         </div>
 
-        <!-- Control Bar (Date Selector & Search) -->
+        <!-- Control Bar (Date Selector, Search, Quick Buttons) -->
         <div id="main-control-bar" class="modern-card mt-5 mb-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
             <div class="flex items-center justify-between sm:justify-start gap-3">
                 <div class="flex items-center gap-2.5 text-slate-700 font-bold text-sm">
@@ -306,13 +333,23 @@
             </div>
 
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                <div id="student-search-wrapper" class="relative flex-grow sm:w-72">
+                <div id="student-search-wrapper" class="relative flex-grow sm:w-64">
                     <i class="fa-solid fa-id-badge absolute left-3.5 top-1/2 -translate-y-1/2 text-emerald-600 text-xs"></i>
                     <input type="text" id="student-search-input" oninput="renderAllActiveViews(true)" placeholder="Search Student ID (HIM-901) or Name..." class="w-full pl-9 pr-8 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-xs sm:text-sm font-bold focus:bg-white focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition">
                     <button id="clear-id-filter-btn" onclick="clearStudentFilter()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs cursor-pointer" title="Clear search">
                         <i class="fa-solid fa-circle-xmark"></i>
                     </button>
                 </div>
+
+                <button id="btn-control-9pm-reminders" onclick="openNightReminderModal(true)" class="hidden modern-btn modern-btn-rose whitespace-nowrap" title="Send 9:00 PM Night WhatsApp Reminders">
+                    <i class="fa-solid fa-bell"></i>
+                    <span>9:00 PM Reminders</span>
+                </button>
+
+                <button id="btn-control-send-links" onclick="openClassLinksModal()" class="hidden modern-btn modern-btn-emerald whitespace-nowrap" title="Send individual personal prayer sheet links">
+                    <i class="fa-brands fa-whatsapp text-base"></i>
+                    <span>Send Student Links</span>
+                </button>
 
                 <div class="flex items-center justify-between sm:justify-end gap-2 bg-emerald-50/80 border border-emerald-200/80 px-3.5 py-2 rounded-2xl">
                     <span class="text-xs font-bold text-emerald-900">Today's Prayers:</span>
@@ -441,21 +478,158 @@
         </div>
     </section>
 
-    <!-- MOBILE BOTTOM NAVIGATION DOCK -->
-    <nav id="mobile-bottom-nav" class="mobile-bottom-dock" aria-label="Mobile Navigation">
-        <button onclick="switchMainView('sheets')" id="dock-btn-sheets" class="dock-btn active">
-            <i class="fa-solid fa-table text-sm"></i><span>Sheets</span>
-        </button>
-        <button onclick="switchMainView('cards')" id="dock-btn-cards" class="dock-btn">
-            <i class="fa-solid fa-id-card text-sm"></i><span>ID Cards</span>
-        </button>
-        <button onclick="switchMainView('leaderboard')" id="dock-btn-leaderboard" class="dock-btn">
-            <i class="fa-solid fa-trophy text-sm"></i><span>Ranks</span>
-        </button>
-        <button id="dock-btn-date-lock" onclick="openDateLockModal()" class="hidden dock-btn" style="color:#fde68a;">
-            <i class="fa-solid fa-calendar-xmark text-sm"></i><span>Date Lock</span>
-        </button>
-    </nav>
+    <!-- AUTOMATIC 9:00 PM NIGHT WHATSAPP REMINDER MODAL -->
+    <div id="night-reminder-modal" class="hidden modal-overlay z-[210]">
+        <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl overflow-hidden fade-in flex flex-col max-h-[92vh]">
+            <div class="p-5 sm:p-6 text-white flex justify-between items-center" style="background: linear-gradient(135deg, #881337 0%, #be123c 50%, #4c1d95 100%);">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 text-xl">
+                        <i class="fa-solid fa-bell"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest bg-amber-300 text-rose-950 px-2.5 py-0.5 rounded-full">Auto 9:00 PM IST Check</span>
+                            <span id="night-reminder-status-pill" class="text-[10px] font-extrabold uppercase tracking-wider bg-white/20 text-white px-2.5 py-0.5 rounded-full">Active</span>
+                        </div>
+                        <h3 class="text-lg sm:text-xl font-extrabold mt-1 mb-0">9:00 PM Night WhatsApp Reminder Center</h3>
+                        <p class="text-xs text-rose-100/90 mt-0.5 mb-0">Connected to your Render WhatsApp Bot (<strong>+91 9656977828</strong>) — auto-reminds students with unmarked prayers</p>
+                    </div>
+                </div>
+                <button onclick="closeNightReminderModal()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-4 bg-rose-50/70 border-b border-rose-200/80 flex flex-col gap-3">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-3 h-3 rounded-full bg-rose-600 animate-ping"></span>
+                        <span id="night-reminder-summary-text" class="text-xs sm:text-sm font-extrabold text-rose-950">Checking today's unmarked students...</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label class="flex items-center gap-1.5 bg-white px-3 py-1.5 rounded-xl border border-rose-200 text-xs font-bold text-slate-700 cursor-pointer">
+                            <input type="checkbox" id="toggle-auto-9pm-popup" checked onchange="saveAuto9pmSetting()" class="w-3.5 h-3.5 accent-rose-600 rounded cursor-pointer">
+                            <span>Auto-Run Bot at 9:00 PM IST</span>
+                        </label>
+                        <button onclick="autoFireWebhookRemindersForToday(true)" class="modern-btn modern-btn-emerald" style="padding:8px 14px; font-size:12px;">
+                            <i class="fa-solid fa-robot text-sm"></i> Run WhatsApp Bot Now (All Pending)
+                        </button>
+                        <button onclick="triggerAllPendingWhatsAppSequential()" class="modern-btn" style="background:#16a34a; color:#fff; padding:8px 14px; font-size:12px;">
+                            <i class="fa-brands fa-whatsapp text-sm"></i> Manual WA Next
+                        </button>
+                    </div>
+                </div>
+
+                <!-- WhatsApp Bot Config Panel (Pre-configured for Render Bot https://wabot-cuf9.onrender.com/send-reminder) -->
+                <div class="bg-white rounded-2xl border-2 border-emerald-500/30 p-3.5 text-xs shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-100">
+                        <div class="flex items-center gap-2">
+                            <span class="w-7 h-7 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-extrabold">
+                                <i class="fa-solid fa-robot"></i>
+                            </span>
+                            <div>
+                                <h4 class="font-extrabold text-slate-800 text-xs sm:text-sm m-0">WhatsApp Bot Auto-Sender Configuration (9:00 PM IST)</h4>
+                                <p class="text-[11px] text-slate-500 m-0">Pre-connected to your Render WhatsApp Bot (<code>wabot-cuf9.onrender.com</code>) • Sends automatically in background</p>
+                            </div>
+                        </div>
+                        <span id="wa-bot-connection-badge" class="text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800">Render Bot Connected</span>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5 items-end">
+                        <div>
+                            <label class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1">Bot Provider</label>
+                            <select id="wa-bot-provider" onchange="handleBotProviderChange()" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-800 outline-none focus:border-emerald-500">
+                                <option value="webhook" selected>Your Render WA Bot (wabot-cuf9.onrender.com)</option>
+                                <option value="ultramsg">UltraMsg WhatsApp Bot</option>
+                                <option value="greenapi">Green-API WhatsApp Bot</option>
+                                <option value="meta">Meta Official Cloud API</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label id="bot-field-1-label" class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1">Render Bot Endpoint URL</label>
+                            <input type="text" id="wa-bot-instance" value="https://wabot-cuf9.onrender.com/send-reminder" placeholder="https://wabot-cuf9.onrender.com/send-reminder" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono font-bold outline-none focus:border-emerald-500">
+                        </div>
+                        <div>
+                            <label id="bot-field-2-label" class="block text-[10px] font-extrabold uppercase text-slate-500 mb-1">API Key / Secret (Optional)</label>
+                            <input type="password" id="wa-bot-token" placeholder="Leave blank for Render Bot..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono font-bold outline-none focus:border-emerald-500">
+                        </div>
+                        <div class="flex gap-1.5">
+                            <button onclick="saveWaBotConfig()" class="modern-btn modern-btn-emerald flex-1 justify-center" style="padding:8px 10px; font-size:11px;">
+                                <i class="fa-solid fa-floppy-disk"></i> Save Bot
+                            </button>
+                            <button onclick="testWhatsAppBotConnection()" class="modern-btn modern-btn-gold justify-center" style="padding:8px 10px; font-size:11px;" title="Send a test WhatsApp message via your Render Bot">
+                                <i class="fa-solid fa-paper-plane"></i> Test
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="wa-bot-live-log" class="hidden mt-2.5 p-2.5 rounded-xl bg-slate-900 text-emerald-300 font-mono text-[11px] max-h-28 overflow-y-auto"></div>
+                </div>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-3" id="night-reminder-students-list"></div>
+        </div>
+    </div>
+
+    <!-- DEDICATED STUDENT PERSONAL SHEET LINK SENDER MODAL -->
+    <div id="class-links-modal" class="hidden modal-overlay z-[195]">
+        <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl overflow-hidden fade-in flex flex-col max-h-[92vh]">
+            <div class="islamic-bg p-5 sm:p-6 text-white flex justify-between items-center">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-amber-400/20 border border-amber-300/40 flex items-center justify-center text-amber-300 text-xl">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg sm:text-xl font-extrabold m-0">Save Phone Numbers & Send Personal Sheet Links</h3>
+                        <p class="text-xs text-emerald-100/85 mt-0.5 mb-0">Each student gets their own private Sheet-Only link on <strong>swalath.madrasaa.online</strong></p>
+                    </div>
+                </div>
+                <button onclick="closeClassLinksModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-4 bg-slate-50 border-b border-slate-200 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+                <div class="relative flex-grow">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="modal-student-link-search" oninput="renderAllClassLinksModal()" placeholder="Search student name, Student ID (HIM-901), or phone number..." class="w-full pl-9 pr-3 py-2.5 rounded-2xl border border-slate-200 bg-white text-xs font-bold outline-none focus:border-emerald-500">
+                </div>
+                <div class="flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-2xl">
+                    <i class="fa-solid fa-globe text-emerald-600 text-xs"></i>
+                    <span class="text-[11px] font-extrabold text-emerald-950">Domain:</span>
+                    <input type="text" id="custom-domain-input" value="https://swalath.madrasaa.online" oninput="renderAllClassLinksModal()" class="bg-white border border-emerald-200 rounded-lg px-2 py-1 text-xs font-mono font-bold text-emerald-800 w-56 outline-none">
+                </div>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-5" id="all-class-links-list"></div>
+        </div>
+    </div>
+
+    <!-- STUDENT QR CODE & DIRECT SHARE MODAL -->
+    <div id="qr-share-modal" class="hidden modal-overlay z-[220]">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl fade-in">
+            <div class="flex justify-between items-center mb-3">
+                <span id="qr-student-id" class="id-badge">HIM-901</span>
+                <button onclick="closeQrModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <h4 id="qr-student-name" class="text-lg font-extrabold text-slate-800 m-0">Student Name</h4>
+            <p class="text-xs text-slate-500 mt-1 mb-4">Scan QR with any phone camera to open this student's personal sheet only</p>
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 inline-block mx-auto mb-4">
+                <img id="qr-image" src="" alt="Student QR Code" class="w-44 h-44 mx-auto rounded-lg" onerror="this.src='https://placehold.co/200x200/064e3b/ffffff?text=QR+Link'">
+            </div>
+            <div id="qr-url-box" class="bg-slate-100 rounded-xl p-2.5 text-[11px] font-mono text-emerald-800 font-bold break-all mb-4 select-all"></div>
+            <div class="grid grid-cols-2 gap-2">
+                <button id="qr-copy-btn" class="modern-btn modern-btn-emerald w-full justify-center">
+                    <i class="fa-solid fa-copy"></i> Copy Link
+                </button>
+                <button id="qr-wa-btn" class="modern-btn w-full justify-center" style="background:#16a34a; color:#fff;">
+                    <i class="fa-brands fa-whatsapp"></i> WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
 
     <!-- OLD DATE LOCK SETTINGS MODAL (USTHAD ONLY) -->
     <div id="date-lock-modal" class="hidden modal-overlay z-[215]">
@@ -528,6 +702,25 @@
         </div>
     </div>
 
+    <!-- MOBILE BOTTOM NAVIGATION DOCK -->
+    <nav id="mobile-bottom-nav" class="mobile-bottom-dock" aria-label="Mobile Navigation">
+        <button onclick="switchMainView('sheets')" id="dock-btn-sheets" class="dock-btn active">
+            <i class="fa-solid fa-table text-sm"></i><span>Sheets</span>
+        </button>
+        <button onclick="switchMainView('cards')" id="dock-btn-cards" class="dock-btn">
+            <i class="fa-solid fa-id-card text-sm"></i><span>ID Cards</span>
+        </button>
+        <button onclick="switchMainView('leaderboard')" id="dock-btn-leaderboard" class="dock-btn">
+            <i class="fa-solid fa-trophy text-sm"></i><span>Ranks</span>
+        </button>
+        <button id="dock-btn-date-lock" onclick="openDateLockModal()" class="hidden dock-btn" style="color:#a5b4fc;">
+            <i class="fa-solid fa-calendar-xmark text-sm"></i><span>Date Lock</span>
+        </button>
+        <button id="dock-btn-student-links" onclick="openClassLinksModal()" class="hidden dock-btn" style="color:#fde68a;">
+            <i class="fa-brands fa-whatsapp text-sm"></i><span>Links</span>
+        </button>
+    </nav>
+
     <!-- INDIVIDUAL STUDENT PROFILE MODAL -->
     <div id="student-profile-modal" class="hidden modal-overlay z-[160]">
         <div class="bg-white rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden fade-in flex flex-col max-h-[90vh]">
@@ -542,9 +735,14 @@
                         <h3 id="profile-student-name" class="text-2xl font-extrabold mt-1 mb-0">Student Name</h3>
                     </div>
                 </div>
-                <button onclick="closeStudentProfileModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition cursor-pointer">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
+                <div class="flex items-center gap-2">
+                    <button id="profile-share-btn" class="hidden modern-btn modern-btn-gold" style="padding:8px 13px; font-size:11px;">
+                        <i class="fa-solid fa-link"></i> Copy Link
+                    </button>
+                    <button onclick="closeStudentProfileModal()" class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition cursor-pointer">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
             </div>
 
             <div class="grid grid-cols-3 gap-3 p-4 bg-slate-50 border-b border-slate-200/80 text-center">
@@ -596,7 +794,7 @@
                 <i class="fa-solid fa-user-shield"></i>
             </div>
             <h3 class="text-xl font-extrabold text-slate-800">Usthad Admin Access</h3>
-            <p class="text-xs text-slate-500 mt-1 mb-5">Enter Usthad PIN to manage classes, students, and lock old dates.</p>
+            <p class="text-xs text-slate-500 mt-1 mb-5">Enter Usthad PIN to manage classes, phone numbers, reminders, and lock old dates.</p>
             <input type="password" id="admin-pin" autocomplete="off" placeholder="Enter Usthad PIN" class="w-full text-center px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none text-xl tracking-widest mb-3 transition-all font-bold">
             <p id="pin-error" class="text-red-500 text-xs mb-3 hidden font-bold">Incorrect PIN. Please try again.</p>
             <button onclick="verifyAdminPin()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 px-4 rounded-xl transition shadow-md flex items-center justify-center gap-2 cursor-pointer">
@@ -623,13 +821,13 @@
         </div>
     </div>
 
-    <!-- MANAGE CLASS & STUDENTS MODAL -->
+    <!-- MANAGE CLASS & STUDENTS MODAL (WITH 2 PHONE NUMBERS) -->
     <div id="manage-class-modal" class="hidden modal-overlay z-[180]">
         <div class="bg-white rounded-3xl max-w-4xl w-full shadow-2xl relative fade-in flex flex-col max-h-[92vh] overflow-hidden">
             <div class="p-5 sm:p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
                 <div>
                     <h3 class="text-xl font-extrabold text-slate-800 flex items-center gap-2 m-0">
-                        <i class="fa-solid fa-users-gear text-emerald-600"></i> Manage Classes & Students
+                        <i class="fa-solid fa-users-gear text-emerald-600"></i> Manage Classes, Student IDs & Two Phone Numbers
                     </h3>
                     <p class="text-xs text-slate-500 mt-0.5 mb-0">Currently Editing: <span id="manage-class-title" class="font-bold text-emerald-700">Class</span></p>
                 </div>
@@ -664,6 +862,16 @@
                             <label class="block text-xs font-semibold text-slate-500 mb-1">Custom Student ID (Optional)</label>
                             <input type="text" id="new-student-id" placeholder="Auto-generated if blank (e.g. HIM-906)" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:border-emerald-500 outline-none text-xs font-mono uppercase">
                         </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1"><i class="fa-solid fa-phone text-emerald-600 mr-1"></i>Phone Number 1</label>
+                                <input type="tel" id="new-student-phone1" placeholder="e.g. 9876543210" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white focus:border-emerald-500 outline-none text-xs">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-500 mb-1"><i class="fa-solid fa-mobile-screen text-indigo-600 mr-1"></i>Phone Number 2</label>
+                                <input type="tel" id="new-student-phone2" placeholder="e.g. 9876500000" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 bg-white focus:border-emerald-500 outline-none text-xs">
+                            </div>
+                        </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-500 mb-1">Gender</label>
                             <div class="grid grid-cols-2 gap-2">
@@ -682,7 +890,7 @@
                             </div>
                         </div>
                         <button onclick="addStudentToClass()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl transition text-xs shadow-sm cursor-pointer">
-                            <i class="fa-solid fa-user-plus mr-1"></i> Add Student
+                            <i class="fa-solid fa-user-plus mr-1"></i> Add Student with ID & 2 Numbers
                         </button>
                     </div>
                 </div>
@@ -713,7 +921,10 @@
         import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, doc, setDoc, onSnapshot, collection, writeBatch } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
+        // Official Production Domain & Live Render WhatsApp Bot Webhook
         const PRODUCTION_DOMAIN = "https://swalath.madrasaa.online";
+        const DEFAULT_RENDER_BOT_WEBHOOK = "https://wabot-cuf9.onrender.com/send-reminder";
+
         const isImmersive = typeof __firebase_config !== 'undefined';
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
 
@@ -755,7 +966,6 @@
         let allRecords = {};
 
         // Old Date Lock State (Synced live via Firestore)
-        // enabled: true/false | allowedPastDays: 0 = Only Today, 1 = Today+Yesterday, etc.
         let oldDateLockConfig = { enabled: false, allowedPastDays: 0 };
 
         const PRAYERS = ['Subh', 'Luhr', 'Asr', 'Magrib', 'Isha'];
@@ -875,6 +1085,8 @@
                 const h12 = kst.hour % 12 === 0 ? 12 : kst.hour % 12;
                 clockEl.textContent = `${String(h12).padStart(2, '0')}:${String(kst.minute).padStart(2, '0')}:${String(kst.second).padStart(2, '0')} ${ampm}`;
             }
+
+            checkNinePmAutoReminders(kst);
 
             const nowTotalSec = kst.totalSec;
             let currentWaqth = 'Isha (Night)', nextPrayer = null, nextDiffSec = 0;
@@ -1066,6 +1278,513 @@
         };
 
         // ============================================================================
+        // AUTOMATIC 9:00 PM IST NIGHT WHATSAPP REMINDER ENGINE
+        // Pre-Connected to Render Bot: https://wabot-cuf9.onrender.com/send-reminder
+        // ============================================================================
+        let hasRecordedStudentVisitToday = false;
+        let auto9pmPopupEnabled = localStorage.getItem('him_auto_9pm_popup') !== 'false';
+
+        // Automatically upgrade any old wabot-4nbu localStorage URL to wabot-cuf9
+        let storedBotInstance = localStorage.getItem('him_wabot_instance') || DEFAULT_RENDER_BOT_WEBHOOK;
+        if (storedBotInstance.includes('wabot-4nbu.onrender.com')) {
+            storedBotInstance = DEFAULT_RENDER_BOT_WEBHOOK;
+            localStorage.setItem('him_wabot_instance', storedBotInstance);
+        }
+
+        let waBotConfig = {
+            provider: localStorage.getItem('him_wabot_provider') || 'webhook',
+            instanceId: storedBotInstance,
+            token: localStorage.getItem('him_wabot_token') || ''
+        };
+
+        window.handleBotProviderChange = function() {
+            const provider = document.getElementById('wa-bot-provider')?.value || 'webhook';
+            const lbl1 = document.getElementById('bot-field-1-label');
+            const inp1 = document.getElementById('wa-bot-instance');
+            const lbl2 = document.getElementById('bot-field-2-label');
+            const inp2 = document.getElementById('wa-bot-token');
+            if (!lbl1 || !inp1 || !lbl2 || !inp2) return;
+
+            if (provider === 'ultramsg') {
+                lbl1.innerText = 'UltraMsg Instance ID'; inp1.placeholder = 'e.g. instance102938';
+                lbl2.innerText = 'UltraMsg Token'; inp2.placeholder = 'e.g. a1b2c3d4e5f6...';
+            } else if (provider === 'greenapi') {
+                lbl1.innerText = 'Green-API idInstance'; inp1.placeholder = 'e.g. 7103849201';
+                lbl2.innerText = 'Green-API apiTokenInstance'; inp2.placeholder = 'e.g. d74b3a8f9e...';
+            } else if (provider === 'meta') {
+                lbl1.innerText = 'Meta Phone Number ID'; inp1.placeholder = 'e.g. 109283746510293';
+                lbl2.innerText = 'Permanent Access Token'; inp2.placeholder = 'EAAGm0PX4ZCps...';
+            } else {
+                lbl1.innerText = 'Render Bot Endpoint URL';
+                if (!inp1.value) inp1.value = DEFAULT_RENDER_BOT_WEBHOOK;
+                inp1.placeholder = DEFAULT_RENDER_BOT_WEBHOOK;
+                lbl2.innerText = 'API Key / Secret (Optional)';
+                inp2.placeholder = 'Leave blank for Render Bot...';
+            }
+        };
+
+        function updateWaBotStatusBadge() {
+            const badge = document.getElementById('wa-bot-connection-badge');
+            if (!badge) return;
+            const isConfigured = Boolean(waBotConfig.instanceId && (waBotConfig.token || waBotConfig.provider === 'webhook'));
+            if (isConfigured) {
+                badge.className = 'text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300';
+                badge.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>Bot Ready (${waBotConfig.instanceId.includes('wabot-cuf9') ? 'Render WA Bot +91 9656977828' : waBotConfig.provider.toUpperCase()})`;
+            } else {
+                badge.className = 'text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 border border-amber-300';
+                badge.innerHTML = `<i class="fa-solid fa-plug-circle-exclamation mr-1"></i>Enter Bot Instance & Token`;
+            }
+        }
+
+        function appendBotLog(msg) {
+            const logBox = document.getElementById('wa-bot-live-log');
+            if (!logBox) return;
+            logBox.classList.remove('hidden');
+            const time = new Date().toLocaleTimeString();
+            logBox.innerHTML += `<div>[${time}] ${msg}</div>`;
+            logBox.scrollTop = logBox.scrollHeight;
+        }
+
+        setTimeout(() => {
+            const provEl = document.getElementById('wa-bot-provider');
+            const instEl = document.getElementById('wa-bot-instance');
+            const tokEl = document.getElementById('wa-bot-token');
+            if (provEl) provEl.value = waBotConfig.provider;
+            if (instEl) instEl.value = waBotConfig.instanceId;
+            if (tokEl) tokEl.value = waBotConfig.token;
+            handleBotProviderChange();
+            updateWaBotStatusBadge();
+            const autoToggle = document.getElementById('toggle-auto-9pm-popup');
+            if (autoToggle) autoToggle.checked = auto9pmPopupEnabled;
+        }, 150);
+
+        window.saveAuto9pmSetting = function() {
+            const el = document.getElementById('toggle-auto-9pm-popup');
+            auto9pmPopupEnabled = Boolean(el?.checked);
+            localStorage.setItem('him_auto_9pm_popup', String(auto9pmPopupEnabled));
+            showToast(auto9pmPopupEnabled ? "Auto 9:00 PM WhatsApp Bot enabled!" : "Auto 9:00 PM Bot paused", "success");
+        };
+
+        window.saveWaBotConfig = async function() {
+            const provider = (document.getElementById('wa-bot-provider')?.value || 'webhook').trim();
+            const instanceId = (document.getElementById('wa-bot-instance')?.value || DEFAULT_RENDER_BOT_WEBHOOK).trim();
+            const token = (document.getElementById('wa-bot-token')?.value || '').trim();
+
+            waBotConfig = { provider, instanceId, token };
+            localStorage.setItem('him_wabot_provider', provider);
+            localStorage.setItem('him_wabot_instance', instanceId);
+            localStorage.setItem('him_wabot_token', token);
+            updateWaBotStatusBadge();
+
+            if (authReady) {
+                try {
+                    const settingsRef = doc(db, 'artifacts', appId, 'public', 'data', 'global_settings', 'madrasa');
+                    await setDoc(settingsRef, { waBotConfig }, { merge: true });
+                } catch (e) {}
+            }
+            showToast("WhatsApp Bot credentials saved!", "success");
+        };
+
+        async function dispatchMessageViaWhatsAppBot(rawPhone, messageText, studentMeta = {}) {
+            let phoneClean = (rawPhone || '').replace(/[^0-9]/g, '');
+            if (!phoneClean) return { ok: false, error: 'Empty phone number' };
+            if (phoneClean.length === 10) phoneClean = '91' + phoneClean;
+
+            const { provider, instanceId, token } = waBotConfig;
+            if (!instanceId) return { ok: false, error: 'Missing Bot Instance ID / URL' };
+
+            try {
+                if (provider === 'ultramsg') {
+                    const cleanInst = instanceId.startsWith('instance') ? instanceId : `instance${instanceId}`;
+                    const bodyParams = new URLSearchParams({ token, to: `+${phoneClean}`, body: messageText });
+                    const res = await fetch(`https://api.ultramsg.com/${cleanInst}/messages/chat`, {
+                        method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: bodyParams.toString()
+                    });
+                    const data = await res.json();
+                    return { ok: res.ok && !data.error, data };
+                } else if (provider === 'greenapi') {
+                    const res = await fetch(`https://api.green-api.com/waInstance${instanceId}/sendMessage/${token}`, {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ chatId: `${phoneClean}@c.us`, message: messageText })
+                    });
+                    const data = await res.json();
+                    return { ok: res.ok && Boolean(data.idMessage), data };
+                } else if (provider === 'meta') {
+                    const res = await fetch(`https://graph.facebook.com/v19.0/${instanceId}/messages`, {
+                        method: 'POST', headers: { 'Authorization': `Bearer ${token}`, 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ messaging_product: 'whatsapp', to: phoneClean, type: 'text', text: { preview_url: true, body: messageText } })
+                    });
+                    const data = await res.json();
+                    return { ok: res.ok && !data.error, data };
+                } else {
+                    const headers = { 'Content-Type': 'application/json' };
+                    if (token) headers['Authorization'] = `Bearer ${token}`;
+                    const res = await fetch(instanceId, {
+                        method: 'POST', headers,
+                        body: JSON.stringify({
+                            to: `+${phoneClean}`, phone: phoneClean, chatId: `${phoneClean}@c.us`,
+                            body: messageText, message: messageText, text: messageText, ...studentMeta
+                        })
+                    });
+                    const data = await res.json().catch(() => ({}));
+                    return { ok: res.ok && data.ok !== false, data, error: data.error };
+                }
+            } catch (err) {
+                return { ok: false, error: err.message };
+            }
+        }
+
+        window.sendSingleStudentViaBot = async function(studentIndex, whichPhone = 1, classIdOverride = '') {
+            const targetClass = classIdOverride ? availableClasses.find(c => c.id === classIdOverride) : currentClass;
+            if (!targetClass?.students?.[studentIndex]) return;
+            const stRaw = targetClass.students[studentIndex];
+            const pendingList = getPendingReminderStudentsForToday(true);
+            const st = pendingList.find(item => item.classId === targetClass.id && item.originalIndex === studentIndex) || {
+                ...stRaw, classId: targetClass.id, className: targetClass.name,
+                studentId: getStudentId(stRaw, studentIndex, targetClass.name),
+                openedToday: false, doneCount: 0, missingPrayers: PRAYERS
+            };
+
+            const p1El = document.getElementById(`rem_p1_${targetClass.id}_${studentIndex}`);
+            const p2El = document.getElementById(`rem_p2_${targetClass.id}_${studentIndex}`);
+            const rawPhone = whichPhone === 2
+                ? (p2El ? p2El.value : (stRaw.phone2 || ''))
+                : (p1El ? p1El.value : (stRaw.phone1 || ''));
+
+            if (!rawPhone || !rawPhone.trim()) {
+                showToast(`Please enter Phone ${whichPhone} for ${st.name} first!`, "error");
+                return;
+            }
+            if (p1El && p2El) {
+                await saveStudentPhones(targetClass.id, studentIndex, `rem_p1_${targetClass.id}_${studentIndex}`, `rem_p2_${targetClass.id}_${studentIndex}`, true);
+            }
+
+            if (waBotConfig.instanceId && (waBotConfig.token || waBotConfig.provider === 'webhook')) {
+                const msg = buildNightReminderWhatsAppMessage(st, targetClass);
+                appendBotLog(`Sending Bot message to ${st.name} (${rawPhone})...`);
+                const result = await dispatchMessageViaWhatsAppBot(rawPhone, msg, {
+                    studentId: st.studentId, studentName: st.name, className: targetClass.name
+                });
+                if (result.ok) {
+                    const kst = getKeralaNow();
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', `class_records_${targetClass.id}`, kst.dateStr);
+                    await setDoc(docRef, { [stRaw.name]: { remindedAt9PM: `Bot ${format12Hour(kst.hour, kst.minute)}` } }, { merge: true });
+                    appendBotLog(`✅ Sent successfully to ${st.name} (${rawPhone})`);
+                    showToast(`WhatsApp Bot sent reminder to ${st.name}!`, "success");
+                } else {
+                    appendBotLog(`⚠️ Bot API error for ${st.name}: ${result.error || JSON.stringify(result.data || {})}`);
+                    showToast(`Bot error — opening WhatsApp directly for ${st.name}`, "error");
+                    sendNightReminderWhatsApp(studentIndex, whichPhone, targetClass.id);
+                }
+            } else {
+                sendNightReminderWhatsApp(studentIndex, whichPhone, targetClass.id);
+            }
+        };
+
+        window.testWhatsAppBotConnection = async function() {
+            await saveWaBotConfig();
+            if (!waBotConfig.instanceId) { showToast("Please enter your Bot Endpoint URL first", "error"); return; }
+            const sampleSt = (currentClass?.students || []).find(s => s.phone1 || s.phone2);
+            const testPhone = sampleSt ? (sampleSt.phone1 || sampleSt.phone2) : '919539601481';
+            appendBotLog(`Testing ${waBotConfig.provider.toUpperCase()} Bot to ${testPhone}...`);
+            const res = await dispatchMessageViaWhatsAppBot(
+                testPhone,
+                `*HIM PULLANITHAZHAM - WhatsApp Bot Connected!* ✅\nAutomatic 9:00 PM Night Prayer Reminders are now active for ${currentClass?.name || 'Madrasa'}.`
+            );
+            if (res.ok) {
+                appendBotLog(`✅ Test message delivered to ${testPhone}!`);
+                showToast(`Bot test message sent to ${testPhone}!`, "success");
+            } else {
+                appendBotLog(`❌ Test failed: ${res.error || JSON.stringify(res.data || {})}`);
+                showToast("Bot test failed. Ensure Render Bot is online.", "error");
+            }
+        };
+
+        async function recordStudentSheetOpenedToday() {
+            if (hasRecordedStudentVisitToday || !authReady || !currentClass || !isSingleStudentSheetOnlyMode) return;
+            const students = getFilteredStudents();
+            if (students.length !== 1) return;
+            const st = students[0];
+            const kst = getKeralaNow();
+            const rec = (allRecords[kst.dateStr] && allRecords[kst.dateStr][st.name]) || {};
+            if (rec.openedAt) { hasRecordedStudentVisitToday = true; return; }
+            hasRecordedStudentVisitToday = true;
+            try {
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', `class_records_${currentClass.id}`, kst.dateStr);
+                await setDoc(docRef, { [st.name]: { openedAt: format12Hour(kst.hour, kst.minute) } }, { merge: true });
+            } catch (e) {}
+        }
+
+        let allClassesTodayRecords = {};
+        let classTodayListeners = {};
+
+        function syncAllClassesTodayRecordsListeners() {
+            if (!authReady || !availableClasses.length) return;
+            const todayStr = getKeralaNow().dateStr;
+            availableClasses.forEach(cls => {
+                const key = `${cls.id}_${todayStr}`;
+                if (classTodayListeners[key]) return;
+                const todayDocRef = doc(db, 'artifacts', appId, 'public', 'data', `class_records_${cls.id}`, todayStr);
+                classTodayListeners[key] = onSnapshot(todayDocRef, (snap) => {
+                    allClassesTodayRecords[cls.id] = snap.exists() ? snap.data() : {};
+                    const badgeEl = document.getElementById('pending-reminder-count-badge');
+                    if (badgeEl) badgeEl.innerText = getPendingReminderStudentsForToday().length;
+                }, () => {});
+            });
+        }
+
+        function getPendingReminderStudentsForToday(forceAllClasses = false) {
+            if (!currentClass) return [];
+            const todayStr = getKeralaNow().dateStr;
+            const targetClasses = (forceAllClasses && availableClasses.length > 0) ? availableClasses : [currentClass];
+            const pendingList = [];
+
+            targetClasses.forEach(cls => {
+                const todayData = (currentClass && cls.id === currentClass.id)
+                    ? (allRecords[todayStr] || {})
+                    : (allClassesTodayRecords[cls.id] || {});
+
+                (cls.students || []).forEach((st, idx) => {
+                    const studentId = getStudentId(st, idx, cls.name);
+                    const rec = todayData[st.name] || {};
+                    const fullExcused = rec.excused === true;
+                    const openedToday = Boolean(rec.openedAt);
+                    const missingPrayers = [];
+                    let doneCount = 0;
+
+                    PRAYERS.forEach(p => {
+                        const val = fullExcused ? 'excused' : rec[p];
+                        if (val === true || val === 'excused') doneCount++;
+                        else missingPrayers.push(p);
+                    });
+
+                    if (doneCount < 5) {
+                        const reasonLabel = (!openedToday && doneCount === 0)
+                            ? 'No Entry Today (Not Opened & 0/5 Ticked)'
+                            : (doneCount === 0 ? 'Opened Sheet, But 0 Prayers Ticked (0/5)' : `Incomplete (${doneCount}/5 Done • Missing: ${missingPrayers.join(', ')})`);
+
+                        pendingList.push({
+                            ...st, classId: cls.id, className: cls.name, originalIndex: idx, studentId,
+                            phone1: st.phone1 || '', phone2: st.phone2 || '',
+                            openedToday, openedAt: rec.openedAt || null, doneCount, missingPrayers,
+                            reasonLabel, remindedAt9PM: rec.remindedAt9PM || null
+                        });
+                    }
+                });
+            });
+            return pendingList;
+        }
+
+        function buildNightReminderWhatsAppMessage(st, clsObj = null) {
+            const targetCls = clsObj || availableClasses.find(c => c.id === st.classId) || currentClass;
+            const personalUrl = getStudentPersonalSheetUrl(targetCls, st.studentId, st.name);
+            const statusLine = (!st.openedToday && st.doneCount === 0)
+                ? `No prayer entry has been marked on your sheet today (*0/5 prayers ticked*).`
+                : `You have only marked *${st.doneCount}/5 prayers* today (Pending: *${st.missingPrayers.join(', ')}*).`;
+
+            return `*HIM PULLANITHAZHAM (${targetCls.name}) - 9:00 PM Prayer Reminder* 🌙\nAssalamu Alaikum *${st.name}* (ID: *${st.studentId}*),\n\n${statusLine}\n\nPlease tap your personal Prayer Sheet link below and mark your daily prayers before sleeping:\n${personalUrl}`;
+        }
+
+        window.sendNightReminderWhatsApp = async function(studentIndex, whichPhone = 1, classIdOverride = '') {
+            const targetClass = classIdOverride ? availableClasses.find(c => c.id === classIdOverride) : currentClass;
+            if (!targetClass?.students?.[studentIndex]) return;
+            const stRaw = targetClass.students[studentIndex];
+            const pendingList = getPendingReminderStudentsForToday(true);
+            const st = pendingList.find(item => item.classId === targetClass.id && item.originalIndex === studentIndex) || {
+                ...stRaw, classId: targetClass.id, className: targetClass.name,
+                studentId: getStudentId(stRaw, studentIndex, targetClass.name),
+                openedToday: false, doneCount: 0, missingPrayers: PRAYERS
+            };
+
+            const p1El = document.getElementById(`rem_p1_${targetClass.id}_${studentIndex}`);
+            const p2El = document.getElementById(`rem_p2_${targetClass.id}_${studentIndex}`);
+            const rawPhone = whichPhone === 2
+                ? (p2El ? p2El.value : (stRaw.phone2 || ''))
+                : (p1El ? p1El.value : (stRaw.phone1 || ''));
+
+            if (p1El && p2El) {
+                saveStudentPhones(targetClass.id, studentIndex, `rem_p1_${targetClass.id}_${studentIndex}`, `rem_p2_${targetClass.id}_${studentIndex}`, true);
+            }
+
+            let phoneClean = (rawPhone || '').replace(/[^0-9]/g, '');
+            if (phoneClean.length === 10) phoneClean = '91' + phoneClean;
+            const message = buildNightReminderWhatsAppMessage(st, targetClass);
+            window.open(`${phoneClean ? `https://wa.me/${phoneClean}` : `https://wa.me/`}?text=${encodeURIComponent(message)}`, '_blank');
+
+            try {
+                const kst = getKeralaNow();
+                const docRef = doc(db, 'artifacts', appId, 'public', 'data', `class_records_${targetClass.id}`, kst.dateStr);
+                await setDoc(docRef, { [stRaw.name]: { remindedAt9PM: format12Hour(kst.hour, kst.minute) } }, { merge: true });
+            } catch (e) {}
+        };
+
+        window.triggerAllPendingWhatsAppSequential = function() {
+            const pending = getPendingReminderStudentsForToday();
+            const nextUnsent = pending.find(s => !s.remindedAt9PM && (s.phone1 || s.phone2)) || pending.find(s => !s.remindedAt9PM) || pending[0];
+            if (!nextUnsent) { showToast("All students have completed their prayers or been reminded tonight!", "success"); return; }
+            sendNightReminderWhatsApp(nextUnsent.originalIndex, nextUnsent.phone1 ? 1 : (nextUnsent.phone2 ? 2 : 1), nextUnsent.classId);
+        };
+
+        let isBotCurrentlyDispatching = false;
+        window.autoFireWebhookRemindersForToday = async function(manualTrigger = false) {
+            if (isBotCurrentlyDispatching) return;
+            const isBotReady = Boolean(waBotConfig.instanceId && (waBotConfig.token || waBotConfig.provider === 'webhook'));
+            if (!isBotReady || !currentClass) {
+                if (manualTrigger) showToast("Connect your WhatsApp Bot URL above!", "error");
+                return;
+            }
+            const pending = getPendingReminderStudentsForToday(true);
+            if (pending.length === 0) {
+                if (manualTrigger) showToast("Alhamdulillah! All students have ticked their prayers today.", "success");
+                return;
+            }
+
+            isBotCurrentlyDispatching = true;
+            const kst = getKeralaNow();
+            let sentStudentsCount = 0;
+            appendBotLog(`Starting 9:00 PM Bot run for ${pending.length} pending student(s)...`);
+
+            try {
+                for (const st of pending) {
+                    if (!manualTrigger && st.remindedAt9PM) continue;
+                    const p1Dom = document.getElementById(`rem_p1_${st.classId}_${st.originalIndex}`)?.value;
+                    const p2Dom = document.getElementById(`rem_p2_${st.classId}_${st.originalIndex}`)?.value;
+                    const phones = [p1Dom ?? st.phone1, p2Dom ?? st.phone2].filter(p => p && p.trim().length >= 10);
+                    if (phones.length === 0) {
+                        appendBotLog(`⏭️ Skipped ${st.name} (${st.studentId}) — No phone number saved.`);
+                        continue;
+                    }
+                    const targetCls = availableClasses.find(c => c.id === st.classId) || currentClass;
+                    const message = buildNightReminderWhatsAppMessage(st, targetCls);
+                    let deliveredAny = false;
+
+                    for (const rawP of phones) {
+                        const res = await dispatchMessageViaWhatsAppBot(rawP, message, {
+                            studentId: st.studentId, studentName: st.name, className: st.className || targetCls.name
+                        });
+                        if (res.ok) {
+                            deliveredAny = true;
+                            appendBotLog(`✅ Bot sent reminder to ${st.name} (${rawP})`);
+                        } else {
+                            appendBotLog(`❌ Failed for ${st.name} (${rawP}): ${res.error || 'Check Render Bot connection'}`);
+                        }
+                    }
+
+                    if (deliveredAny) {
+                        sentStudentsCount++;
+                        try {
+                            const docRef = doc(db, 'artifacts', appId, 'public', 'data', `class_records_${st.classId}`, kst.dateStr);
+                            await setDoc(docRef, { [st.name]: { remindedAt9PM: `Bot ${format12Hour(kst.hour, kst.minute)}` } }, { merge: true });
+                        } catch (e) {}
+                    }
+                }
+                if (sentStudentsCount > 0) showToast(`WhatsApp Bot sent reminders to ${sentStudentsCount} student(s)!`, "success");
+                else if (manualTrigger) showToast("Bot finished — make sure student phone numbers are saved.", "error");
+            } finally {
+                isBotCurrentlyDispatching = false;
+            }
+        };
+
+        window.renderNightReminderModal = function() {
+            const listEl = document.getElementById('night-reminder-students-list');
+            const summaryEl = document.getElementById('night-reminder-summary-text');
+            const badgeEl = document.getElementById('pending-reminder-count-badge');
+            const statusPill = document.getElementById('night-reminder-status-pill');
+
+            const pending = getPendingReminderStudentsForToday();
+            if (badgeEl) badgeEl.innerText = pending.length;
+            const kst = getKeralaNow();
+            if (statusPill) statusPill.innerText = kst.hour >= 21 ? '9:00 PM Passed • Due Now' : `Scheduled 9:00 PM IST`;
+            if (!listEl) return;
+
+            if (pending.length === 0) {
+                if (summaryEl) summaryEl.innerText = `Alhamdulillah! Every student has ticked all 5 prayers today.`;
+                listEl.innerHTML = `<div class="p-8 text-center bg-emerald-50 rounded-2xl border border-emerald-200"><div class="w-14 h-14 rounded-2xl bg-emerald-600 text-white flex items-center justify-center mx-auto mb-3 text-2xl shadow"><i class="fa-solid fa-check-double"></i></div><h4 class="text-base font-extrabold text-emerald-950 m-0">100% Completed Today!</h4><p class="text-xs text-emerald-700 mt-1 mb-0">All students have marked their prayers.</p></div>`;
+                return;
+            }
+
+            if (summaryEl) summaryEl.innerText = `${pending.length} Student(s) have NO entry or incomplete tick marks today (${kst.dateStr}):`;
+
+            listEl.innerHTML = pending.map(st => {
+                const remP1Id = `rem_p1_${st.classId}_${st.originalIndex}`;
+                const remP2Id = `rem_p2_${st.classId}_${st.originalIndex}`;
+                const statusBadge = (!st.openedToday && st.doneCount === 0)
+                    ? `<span class="text-[10px] font-extrabold bg-rose-100 text-rose-800 px-2.5 py-0.5 rounded-full border border-rose-300"><i class="fa-solid fa-eye-slash mr-1"></i>Not Opened</span>`
+                    : `<span class="text-[10px] font-extrabold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full border border-amber-300"><i class="fa-solid fa-clock mr-1"></i>${st.doneCount}/5 Ticked</span>`;
+                const remindedTag = st.remindedAt9PM
+                    ? `<span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full"><i class="fa-solid fa-check-double mr-1"></i>Reminded at ${st.remindedAt9PM}</span>` : '';
+
+                return `<div class="p-4 rounded-2xl border ${st.remindedAt9PM ? 'border-emerald-200 bg-emerald-50/30' : 'border-rose-200 bg-white'} shadow-sm flex flex-col gap-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="id-badge">${st.studentId}</span>
+                            <span class="text-[10px] font-extrabold uppercase bg-slate-100 text-slate-700 px-2 py-0.5 rounded-md">${st.className}</span>
+                            <span class="font-extrabold text-slate-900 text-base">${st.name}</span>
+                            ${statusBadge} ${remindedTag}
+                        </div>
+                        <span class="text-xs font-bold text-rose-700">${st.reasonLabel}</span>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                        <div class="flex items-center gap-1.5 bg-slate-50 p-2 rounded-xl border border-slate-200">
+                            <input type="tel" id="${remP1Id}" value="${st.phone1}" onchange="saveStudentPhones('${st.classId}', ${st.originalIndex}, '${remP1Id}', '${remP2Id}', false)" placeholder="Add Phone 1 (e.g. 9876543210)..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800 outline-none focus:border-emerald-500">
+                            <button onclick="saveStudentPhones('${st.classId}', ${st.originalIndex}, '${remP1Id}', '${remP2Id}', false)" class="modern-btn shrink-0" style="background:#0f172a; color:#fde047; padding:8px 10px; font-size:11px;"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+                            <button onclick="sendSingleStudentViaBot(${st.originalIndex}, 1, '${st.classId}')" class="modern-btn shrink-0" style="background:#059669; color:#fff; padding:8px 10px; font-size:11px;"><i class="fa-solid fa-robot"></i> Bot 1</button>
+                        </div>
+                        <div class="flex items-center gap-1.5 bg-slate-50 p-2 rounded-xl border border-slate-200">
+                            <input type="tel" id="${remP2Id}" value="${st.phone2}" onchange="saveStudentPhones('${st.classId}', ${st.originalIndex}, '${remP1Id}', '${remP2Id}', false)" placeholder="Add Phone 2 (Optional)..." class="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800 outline-none focus:border-indigo-500">
+                            <button onclick="saveStudentPhones('${st.classId}', ${st.originalIndex}, '${remP1Id}', '${remP2Id}', false)" class="modern-btn shrink-0" style="background:#0f172a; color:#fde047; padding:8px 10px; font-size:11px;"><i class="fa-solid fa-floppy-disk"></i> Save</button>
+                            <button onclick="sendSingleStudentViaBot(${st.originalIndex}, 2, '${st.classId}')" class="modern-btn shrink-0" style="background:#059669; color:#fff; padding:8px 10px; font-size:11px;"><i class="fa-solid fa-robot"></i> Bot 2</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        };
+
+        window.openNightReminderModal = function() {
+            if (!isUsthadAdmin) {
+                showToast("Only Usthad can access 9:00 PM Reminders & WhatsApp Bot!", "error");
+                handleUsthadButtonClick();
+                return;
+            }
+            renderNightReminderModal();
+            document.getElementById('night-reminder-modal')?.classList.remove('hidden');
+        };
+        window.closeNightReminderModal = function() { document.getElementById('night-reminder-modal')?.classList.add('hidden'); };
+
+        function checkNinePmAutoReminders(kst) {
+            if (!authReady || !currentClass) return;
+            const badgeEl = document.getElementById('pending-reminder-count-badge');
+            const pending = getPendingReminderStudentsForToday();
+            if (badgeEl) badgeEl.innerText = pending.length;
+            if (kst.hour < 21 || pending.length === 0) return;
+
+            if (isSingleStudentSheetOnlyMode && !isUsthadAdmin) {
+                const studentAlertKey = `him_9pm_student_self_alert_${kst.dateStr}_${currentClass.id}`;
+                if (!localStorage.getItem(studentAlertKey)) {
+                    localStorage.setItem(studentAlertKey, 'true');
+                    showToast("9:00 PM Reminder: Please tick your remaining daily prayers!", "error");
+                }
+                return;
+            }
+
+            const isBotReady = Boolean(waBotConfig.instanceId && (waBotConfig.token || waBotConfig.provider === 'webhook'));
+            const unremindedWithPhones = pending.filter(st => !st.remindedAt9PM && (st.phone1 || st.phone2));
+            if (isBotReady && auto9pmPopupEnabled && unremindedWithPhones.length > 0 && !isBotCurrentlyDispatching) {
+                autoFireWebhookRemindersForToday(false);
+            }
+
+            if (!isUsthadAdmin) return;
+            const autoTriggerKey = `him_9pm_auto_triggered_${kst.dateStr}_${currentClass.id}`;
+            if (!localStorage.getItem(autoTriggerKey)) {
+                localStorage.setItem(autoTriggerKey, 'true');
+                if (auto9pmPopupEnabled) {
+                    openNightReminderModal(false);
+                    showToast(`9:00 PM IST Alert: ${pending.length} student(s) have incomplete prayers today.`, "error");
+                }
+            }
+        }
+
+        // ============================================================================
         // ROTATING ISLAMIC THOUGHTS & USTHAD ADVICE
         // ============================================================================
         const ISLAMIC_THOUGHTS = [
@@ -1105,7 +1824,7 @@
         setTimeout(() => { updateLiveAdhanCountdownUI(); cycleRandomIslamicThought(false); syncLiveKodinhiTimings(); updateOldDateLockBadgesUI(); }, 50);
 
         // ============================================================================
-        // HELPERS & UI STATE
+        // PHONE SAVING, PERSONAL STUDENT LINKS, WHATSAPP, SMS & QR MODAL
         // ============================================================================
         function canUserEditStudentPrayers() { return isUsthadAdmin || isSingleStudentSheetOnlyMode; }
 
@@ -1118,20 +1837,196 @@
 
         function normalizeIdQuery(str) { return String(str || '').toLowerCase().replace(/[^a-z0-9]/g, ''); }
 
-        window.copyStudentSheetLink = function(classId, studentId, studentName) {
-            const cls = availableClasses.find(c => c.id === classId);
-            if (!cls || !studentId) return;
-            const params = new URLSearchParams({ class: cls.name, id: studentId, name: studentName || '', sheet: 'only' });
-            const url = `${PRODUCTION_DOMAIN}/?${params.toString()}`;
+        function getPortalBaseDomain() {
+            const customInput = document.getElementById('custom-domain-input');
+            if (customInput && customInput.value.trim()) return customInput.value.trim().replace(/\/+$/, '');
+            return PRODUCTION_DOMAIN;
+        }
+
+        function getStudentPersonalSheetUrl(cls, studentId, studentName) {
+            const params = new URLSearchParams();
+            params.set('class', cls.name);
+            params.set('id', studentId);
+            if (studentName) params.set('name', studentName);
+            params.set('sheet', 'only');
+            return `${getPortalBaseDomain()}/?${params.toString()}`;
+        }
+
+        function copyTextToClipboard(text, successMsg) {
+            if (navigator.clipboard && navigator.clipboard.writeText && window.location.protocol !== 'blob:') {
+                navigator.clipboard.writeText(text).then(() => showToast(successMsg, "success")).catch(() => fallbackCopy(text, successMsg));
+            } else {
+                fallbackCopy(text, successMsg);
+            }
+        }
+        function fallbackCopy(text, successMsg) {
             const ta = document.createElement('textarea');
-            ta.value = url;
+            ta.value = text;
             document.body.appendChild(ta);
             ta.select();
             document.execCommand('copy');
             document.body.removeChild(ta);
-            showToast(`${studentName || studentId}'s Sheet Link copied!`, "success");
+            showToast(successMsg, "success");
+        }
+
+        window.copySpecificClassLink = function(classId, viewMode = 'sheets', studentId = '', studentName = '') {
+            const cls = availableClasses.find(c => c.id === classId);
+            if (!cls || !studentId) return;
+            copyTextToClipboard(getStudentPersonalSheetUrl(cls, studentId, studentName), `${studentName || studentId}'s Personal Sheet Link copied!`);
         };
 
+        window.saveStudentPhones = async function(classId, studentIndex, phone1Id, phone2Id, silent = false) {
+            if (!isUsthadAdmin) { if (!silent) showToast("Only Usthad can edit student phone numbers!", "error"); return; }
+            const cls = availableClasses.find(c => c.id === classId);
+            if (!cls?.students?.[studentIndex]) return;
+            const p1 = (document.getElementById(phone1Id)?.value || '').trim();
+            const p2 = (document.getElementById(phone2Id)?.value || '').trim();
+
+            const updatedStudents = [...cls.students];
+            updatedStudents[studentIndex] = { ...updatedStudents[studentIndex], phone1: p1, phone2: p2 };
+
+            try {
+                await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'classes', classId), { students: updatedStudents }, { merge: true });
+                if (!silent) showToast(`Saved phone numbers for ${updatedStudents[studentIndex].name}!`, "success");
+            } catch (e) {
+                if (!silent) showToast("Could not save phone numbers", "error");
+            }
+        };
+
+        window.shareClassOnWhatsApp = function(classId, studentId = '', studentName = '', phoneInputId = '', viewMode = 'sheets', studentIndex = -1, phone1Id = '', phone2Id = '') {
+            const cls = availableClasses.find(c => c.id === classId);
+            if (!cls || !studentId) return;
+            if (studentIndex >= 0 && phone1Id && phone2Id) saveStudentPhones(classId, studentIndex, phone1Id, phone2Id, true);
+
+            const shareUrl = getStudentPersonalSheetUrl(cls, studentId, studentName);
+            let phoneClean = '';
+            if (phoneInputId) {
+                const phoneEl = document.getElementById(phoneInputId);
+                if (phoneEl && phoneEl.value) {
+                    phoneClean = phoneEl.value.replace(/[^0-9]/g, '');
+                    if (phoneClean.length === 10) phoneClean = '91' + phoneClean;
+                }
+            }
+            const message = `*HIM PULLANITHAZHAM - ${cls.name}*\nAssalamu Alaikum *${studentName}* (Student ID: *${studentId}*)!\n\nTap your personal Prayer Sheet link below to view and mark your daily prayers:\n${shareUrl}`;
+            window.open(`${phoneClean ? `https://wa.me/${phoneClean}` : `https://wa.me/`}?text=${encodeURIComponent(message)}`, '_blank');
+        };
+
+        window.shareStudentViaSMS = function(classId, studentId, studentName, phoneInputId = '') {
+            const cls = availableClasses.find(c => c.id === classId);
+            if (!cls || !studentId) return;
+            const shareUrl = getStudentPersonalSheetUrl(cls, studentId, studentName);
+            let phoneClean = '';
+            if (phoneInputId) {
+                const phoneEl = document.getElementById(phoneInputId);
+                if (phoneEl && phoneEl.value) phoneClean = phoneEl.value.replace(/[^0-9+]/g, '');
+            }
+            const body = `HIM Pullanithazham (${cls.name}): Assalamu Alaikum ${studentName} (${studentId}), open your personal Prayer Sheet: ${shareUrl}`;
+            window.location.href = `sms:${phoneClean}?body=${encodeURIComponent(body)}`;
+        };
+
+        window.nativeShareStudentLink = async function(classId, studentId, studentName) {
+            const cls = availableClasses.find(c => c.id === classId);
+            if (!cls || !studentId) return;
+            const shareUrl = getStudentPersonalSheetUrl(cls, studentId, studentName);
+            const shareText = `Assalamu Alaikum ${studentName} (ID: ${studentId})! Open your personal ${cls.name} Prayer Tracker Sheet:`;
+            if (navigator.share) {
+                try { await navigator.share({ title: `${studentName} (${studentId})`, text: shareText, url: shareUrl }); return; } catch (e) {}
+            }
+            copyTextToClipboard(`${shareText}\n${shareUrl}`, `Copied ${studentName}'s Personal Sheet Link!`);
+        };
+
+        window.openStudentQrModal = function(classId, studentId, studentName) {
+            const cls = availableClasses.find(c => c.id === classId);
+            if (!cls || !studentId) return;
+            const shareUrl = getStudentPersonalSheetUrl(cls, studentId, studentName);
+            document.getElementById('qr-student-id').innerText = studentId;
+            document.getElementById('qr-student-name').innerText = `${studentName} (${cls.name})`;
+            document.getElementById('qr-url-box').innerText = shareUrl;
+            document.getElementById('qr-image').src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=8&data=${encodeURIComponent(shareUrl)}`;
+            document.getElementById('qr-copy-btn').onclick = () => copyTextToClipboard(shareUrl, `${studentName}'s Personal Sheet Link copied!`);
+            document.getElementById('qr-wa-btn').onclick = () => shareClassOnWhatsApp(classId, studentId, studentName, '', 'sheets');
+            document.getElementById('qr-share-modal').classList.remove('hidden');
+        };
+        window.closeQrModal = function() { document.getElementById('qr-share-modal').classList.add('hidden'); };
+
+        window.openClassLinksModal = function() {
+            if (!isUsthadAdmin) { showToast("Only Usthad can view and send student links!", "error"); handleUsthadButtonClick(); return; }
+            renderAllClassLinksModal();
+            document.getElementById('class-links-modal').classList.remove('hidden');
+        };
+        window.closeClassLinksModal = function() { document.getElementById('class-links-modal').classList.add('hidden'); };
+
+        window.renderAllClassLinksModal = function() {
+            const container = document.getElementById('all-class-links-list');
+            if (!availableClasses.length) { container.innerHTML = `<div class="p-6 text-center text-slate-400 text-sm">No classes available yet.</div>`; return; }
+            const searchFilter = (document.getElementById('modal-student-link-search')?.value || '').trim().toLowerCase();
+
+            container.innerHTML = availableClasses.map(cls => {
+                const allStudents = (cls.students || []).map((st, idx) => ({
+                    ...st, originalIndex: idx, studentId: getStudentId(st, idx, cls.name),
+                    phone1: st.phone1 || '', phone2: st.phone2 || ''
+                }));
+                const filtered = allStudents.filter(st =>
+                    !searchFilter || st.name.toLowerCase().includes(searchFilter) || st.studentId.toLowerCase().includes(searchFilter) ||
+                    st.phone1.toLowerCase().includes(searchFilter) || st.phone2.toLowerCase().includes(searchFilter) || cls.name.toLowerCase().includes(searchFilter)
+                );
+                if (searchFilter && filtered.length === 0) return '';
+
+                const cardsHtml = filtered.length > 0 ? `<div class="grid grid-cols-1 gap-3.5 mt-3">${filtered.map(st => {
+                    const stId = st.studentId, safeName = st.name.replace(/'/g, "\\'");
+                    const personalUrl = getStudentPersonalSheetUrl(cls, stId, st.name);
+                    const p1Id = `phone1_${cls.id}_${st.originalIndex}`, p2Id = `phone2_${cls.id}_${st.originalIndex}`;
+                    return `<div class="student-link-card">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <span class="id-badge">${stId}</span>
+                                <span class="font-extrabold text-slate-900 text-base">${st.name}</span>
+                                <span class="text-[10px] font-extrabold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">Personal Sheet Only</span>
+                            </div>
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <button onclick="copySpecificClassLink('${cls.id}', 'sheets', '${stId}', '${safeName}')" class="modern-btn modern-btn-emerald" style="padding:7px 14px; font-size:11px;"><i class="fa-solid fa-copy"></i> Copy Link</button>
+                                <button onclick="nativeShareStudentLink('${cls.id}', '${stId}', '${safeName}')" class="text-[11px] font-extrabold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3 py-1.5 rounded-xl cursor-pointer"><i class="fa-solid fa-share-nodes mr-1"></i>Share</button>
+                                <button onclick="openStudentQrModal('${cls.id}', '${stId}', '${safeName}')" class="text-[11px] font-extrabold bg-amber-50 hover:bg-amber-100 text-amber-800 px-3 py-1.5 rounded-xl cursor-pointer"><i class="fa-solid fa-qrcode"></i> QR</button>
+                            </div>
+                        </div>
+                        <div class="bg-emerald-950 text-amber-300 border border-emerald-800 rounded-xl px-3.5 py-2 text-xs font-mono font-bold break-all select-all">${personalUrl}</div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                            <div class="flex items-center gap-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                <div class="flex-grow">
+                                    <span class="block text-[9px] font-extrabold uppercase text-emerald-700 mb-0.5">Number 1 (Primary)</span>
+                                    <input type="tel" id="${p1Id}" value="${st.phone1}" onchange="saveStudentPhones('${cls.id}', ${st.originalIndex}, '${p1Id}', '${p2Id}', false)" placeholder="Enter 1st Mobile Number..." class="w-full px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800 outline-none focus:border-emerald-500">
+                                </div>
+                                <button onclick="shareClassOnWhatsApp('${cls.id}', '${stId}', '${safeName}', '${p1Id}', 'sheets', ${st.originalIndex}, '${p1Id}', '${p2Id}')" class="modern-btn shrink-0" style="background:#16a34a; color:#fff; padding:8px 12px; font-size:11px;"><i class="fa-brands fa-whatsapp text-sm"></i> WA 1</button>
+                                <button onclick="shareStudentViaSMS('${cls.id}', '${stId}', '${safeName}', '${p1Id}')" class="modern-btn shrink-0" style="background:#0284c7; color:#fff; padding:8px 10px; font-size:11px;"><i class="fa-solid fa-comment-sms"></i></button>
+                            </div>
+                            <div class="flex items-center gap-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                                <div class="flex-grow">
+                                    <span class="block text-[9px] font-extrabold uppercase text-indigo-700 mb-0.5">Number 2 (Secondary)</span>
+                                    <input type="tel" id="${p2Id}" value="${st.phone2}" onchange="saveStudentPhones('${cls.id}', ${st.originalIndex}, '${p1Id}', '${p2Id}', false)" placeholder="Enter 2nd Mobile Number..." class="w-full px-2.5 py-1 bg-white border border-slate-200 rounded-lg text-xs font-bold text-slate-800 outline-none focus:border-indigo-500">
+                                </div>
+                                <button onclick="shareClassOnWhatsApp('${cls.id}', '${stId}', '${safeName}', '${p2Id}', 'sheets', ${st.originalIndex}, '${p1Id}', '${p2Id}')" class="modern-btn shrink-0" style="background:#15803d; color:#fff; padding:8px 12px; font-size:11px;"><i class="fa-brands fa-whatsapp text-sm"></i> WA 2</button>
+                                <button onclick="shareStudentViaSMS('${cls.id}', '${stId}', '${safeName}', '${p2Id}')" class="modern-btn shrink-0" style="background:#0369a1; color:#fff; padding:8px 10px; font-size:11px;"><i class="fa-solid fa-comment-sms"></i></button>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('')}</div>` : `<div class="text-xs text-slate-400 italic pt-2">No students enrolled in ${cls.name} yet.</div>`;
+
+                return `<div class="p-4 sm:p-5 rounded-3xl border border-slate-200 bg-slate-50/80 space-y-2">
+                    <div class="flex items-center gap-3">
+                        <span class="w-10 h-10 rounded-2xl bg-emerald-800 text-amber-300 font-extrabold text-sm flex items-center justify-center shadow-sm">${cls.name.charAt(0).toUpperCase()}</span>
+                        <div>
+                            <h4 class="font-extrabold text-slate-900 text-base m-0">${cls.name} — Student Personal Sheet Links</h4>
+                            <p class="text-xs text-slate-500 font-semibold m-0">${allStudents.length} Students • Save phone numbers & send private links</p>
+                        </div>
+                    </div>
+                    ${cardsHtml}
+                </div>`;
+            }).join('');
+        };
+
+        // ============================================================================
+        // UI VISIBILITY & MODE MANAGEMENT
+        // ============================================================================
         function updateSingleStudentModeUI() {
             const isLocked = isSingleStudentSheetOnlyMode && !isUsthadAdmin;
             const toggleHidden = (id, hide) => document.getElementById(id)?.classList.toggle('hidden', hide);
@@ -1148,15 +2043,25 @@
             if (isLocked) {
                 if (subtitleEl) subtitleEl.innerText = "Tap any prayer box below to mark your daily prayers. Every tick is saved automatically.";
             } else if (isUsthadAdmin) {
+                toggleHidden('btn-header-9pm-reminders', false);
+                toggleHidden('btn-header-send-links', false);
                 toggleHidden('btn-header-date-lock', false);
                 toggleHidden('btn-sheet-date-lock', false);
+                toggleHidden('btn-control-9pm-reminders', false);
+                toggleHidden('btn-control-send-links', false);
                 toggleHidden('dock-btn-date-lock', false);
+                toggleHidden('dock-btn-student-links', false);
                 toggleHidden('btn-export-csv', false);
-                if (subtitleEl) subtitleEl.innerText = "Usthad Mode: Edit any student prayer record or click Lock Old Dates to control student editing.";
+                if (subtitleEl) subtitleEl.innerText = "Usthad Mode: Edit prayers, save student phone numbers, lock old dates, or send 9:00 PM reminders.";
             } else {
+                toggleHidden('btn-header-9pm-reminders', true);
+                toggleHidden('btn-header-send-links', true);
                 toggleHidden('btn-header-date-lock', true);
                 toggleHidden('btn-sheet-date-lock', true);
+                toggleHidden('btn-control-9pm-reminders', true);
+                toggleHidden('btn-control-send-links', true);
                 toggleHidden('dock-btn-date-lock', true);
+                toggleHidden('dock-btn-student-links', true);
                 toggleHidden('btn-export-csv', true);
                 if (subtitleEl) subtitleEl.innerText = "Public View (Read-Only Ticked Sheet): Only Usthad or a student's personal link can edit ticks.";
             }
@@ -1257,7 +2162,7 @@
         // FIREBASE BOOT & USTHAD AUTH (PIN: 141481)
         // ============================================================================
         async function bootStudentPortal() {
-            showLoading("Connecting to Prayer Portal...");
+            showLoading("Connecting to swalath.madrasaa.online...");
             try {
                 if (isImmersive && customToken) {
                     try { await signInWithCustomToken(auth, customToken); }
@@ -1313,6 +2218,7 @@
             toggle('admin-badge', isUsthadAdmin);
             toggle('btn-manage-class', isUsthadAdmin);
             toggle('btn-edit-advisement', isUsthadAdmin);
+            toggle('profile-share-btn', isUsthadAdmin);
             const csvImportLabel = document.getElementById('csv-import-label');
             if (csvImportLabel) {
                 csvImportLabel.classList.toggle('hidden', !isUsthadAdmin);
@@ -1350,6 +2256,17 @@
                     updateOldDateLockBadgesUI();
                     renderAllActiveViews(false);
                 }
+                if (data.waBotConfig && data.waBotConfig.instanceId && !data.waBotConfig.instanceId.includes('wabot-4nbu.onrender.com')) {
+                    waBotConfig = data.waBotConfig;
+                    const provEl = document.getElementById('wa-bot-provider');
+                    const instEl = document.getElementById('wa-bot-instance');
+                    const tokEl = document.getElementById('wa-bot-token');
+                    if (provEl) provEl.value = waBotConfig.provider || 'webhook';
+                    if (instEl) instEl.value = waBotConfig.instanceId || DEFAULT_RENDER_BOT_WEBHOOK;
+                    if (tokEl) tokEl.value = waBotConfig.token || '';
+                    handleBotProviderChange();
+                    updateWaBotStatusBadge();
+                }
             });
         }
 
@@ -1378,7 +2295,10 @@
                         data.allowExcuses = !(data.name.toLowerCase().includes("class 4") || data.name.toLowerCase().includes("class 3"));
                     }
                     if (Array.isArray(data.students)) {
-                        data.students = data.students.map((st, idx) => ({ ...st, studentId: getStudentId(st, idx, data.name) }));
+                        data.students = data.students.map((st, idx) => ({
+                            ...st, studentId: getStudentId(st, idx, data.name),
+                            phone1: st.phone1 || '', phone2: st.phone2 || ''
+                        }));
                     }
                     availableClasses.push({ id: docSnap.id, ...data });
                 });
@@ -1392,6 +2312,7 @@
                 }
 
                 hideLoading();
+                syncAllClassesTodayRecordsListeners();
 
                 if (!currentClass && availableClasses.length > 0) {
                     let targetClass = availableClasses[0];
@@ -1428,11 +2349,11 @@
         async function initDefaultClasses() {
             const defaults = [
                 { name: "Class 9", students: [
-                    { name: 'Niswa', gender: 'girl', studentId: 'HIM-901', addedAt: new Date().toISOString() },
-                    { name: 'Shahma', gender: 'girl', studentId: 'HIM-902', addedAt: new Date().toISOString() },
-                    { name: 'Rashid', gender: 'boy', studentId: 'HIM-903', addedAt: new Date().toISOString() },
-                    { name: 'Shamil', gender: 'boy', studentId: 'HIM-904', addedAt: new Date().toISOString() },
-                    { name: 'Nafith', gender: 'boy', studentId: 'HIM-905', addedAt: new Date().toISOString() }
+                    { name: 'Niswa', gender: 'girl', studentId: 'HIM-901', phone1: '', phone2: '', addedAt: new Date().toISOString() },
+                    { name: 'Shahma', gender: 'girl', studentId: 'HIM-902', phone1: '', phone2: '', addedAt: new Date().toISOString() },
+                    { name: 'Rashid', gender: 'boy', studentId: 'HIM-903', phone1: '', phone2: '', addedAt: new Date().toISOString() },
+                    { name: 'Shamil', gender: 'boy', studentId: 'HIM-904', phone1: '', phone2: '', addedAt: new Date().toISOString() },
+                    { name: 'Nafith', gender: 'boy', studentId: 'HIM-905', phone1: '', phone2: '', addedAt: new Date().toISOString() }
                 ]},
                 { name: "Class 4", students: [] },
                 { name: "Class 3", students: [] }
@@ -1504,7 +2425,10 @@
 
         function getFilteredStudents() {
             if (!currentClass) return [];
-            const allMapped = (currentClass.students || []).map((st, idx) => ({ ...st, studentId: getStudentId(st, idx, currentClass.name) }));
+            const allMapped = (currentClass.students || []).map((st, idx) => ({
+                ...st, studentId: getStudentId(st, idx, currentClass.name),
+                phone1: st.phone1 || '', phone2: st.phone2 || ''
+            }));
 
             if (isSingleStudentSheetOnlyMode && !isUsthadAdmin) {
                 const tIdRaw = (lockedStudentIdParam || '').toLowerCase().trim();
@@ -1538,6 +2462,11 @@
             if (!currentClass) return;
             updateSingleStudentModeUI();
             updateClassDailySummary();
+            recordStudentSheetOpenedToday();
+            const badgeEl = document.getElementById('pending-reminder-count-badge');
+            if (badgeEl) badgeEl.innerText = getPendingReminderStudentsForToday().length;
+            if (!document.getElementById('night-reminder-modal')?.classList.contains('hidden')) renderNightReminderModal();
+
             if (activeMainView === 'cards') renderStudentCards();
             else if (activeMainView === 'leaderboard') renderLeaderboard();
             else renderPaperSheets(getDatesForViewMonth(), forceSheetRedraw);
@@ -1662,7 +2591,11 @@
                 }
 
                 const topRight = isUsthadAdmin
-                    ? `<button onclick="copyStudentSheetLink('${currentClass.id}', '${student.studentId}', '${safeName}')" class="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg cursor-pointer"><i class="fa-solid fa-link mr-1"></i>Copy Link</button>`
+                    ? `<div class="flex items-center gap-1">
+                        <button onclick="copySpecificClassLink('${currentClass.id}', 'sheets', '${student.studentId}', '${safeName}')" class="text-[11px] font-extrabold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg cursor-pointer"><i class="fa-solid fa-link mr-1"></i>Link</button>
+                        <button onclick="shareClassOnWhatsApp('${currentClass.id}', '${student.studentId}', '${safeName}')" class="text-[11px] font-bold text-green-700 bg-green-50 hover:bg-green-100 px-2 py-1 rounded-lg cursor-pointer"><i class="fa-brands fa-whatsapp"></i></button>
+                        <button onclick="openStudentQrModal('${currentClass.id}', '${student.studentId}', '${safeName}')" class="text-[11px] font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 px-2 py-1 rounded-lg cursor-pointer"><i class="fa-solid fa-qrcode"></i></button>
+                       </div>`
                     : `<span class="text-[10px] font-bold text-slate-400">Read-Only</span>`;
 
                 return `<div class="modern-card flex flex-col justify-between">
@@ -1767,18 +2700,33 @@
             const canEdit = canUserEditStudentPrayers();
 
             if (needsSkeleton) {
-                container.innerHTML = students.map(student => {
+                container.innerHTML = students.map((student, stIdx) => {
+                    const realIdx = (currentClass.students || []).findIndex(s => s.name === student.name);
+                    const idxToSave = realIdx >= 0 ? realIdx : stIdx;
                     const colorTheme = student.gender === 'girl' ? 'text-pink-700' : 'text-emerald-950';
                     const headerBg = student.gender === 'girl' ? 'bg-gradient-to-r from-pink-50 via-rose-50/60 to-white' : 'bg-gradient-to-r from-emerald-50 via-teal-50/50 to-white';
                     const leaveTh = (canEdit && student.gender === 'girl' && currentClass.allowExcuses !== false) ? `<th class="p-2 border-b border-l border-slate-100 text-xs text-pink-600 bg-pink-50/50 w-12">Leave</th>` : '';
                     const safeId = student.name.replace(/[^a-zA-Z0-9]/g, '_');
                     const safeName = student.name.replace(/'/g, "\\'");
+                    const sheetP1Id = `sheet_p1_${currentClass.id}_${idxToSave}`;
+                    const sheetP2Id = `sheet_p2_${currentClass.id}_${idxToSave}`;
 
                     let rightHtml = `<span class="text-[11px] font-bold text-slate-500 bg-white/80 px-2.5 py-1 rounded-xl border border-slate-200"><i class="fa-solid fa-eye mr-1 text-emerald-600"></i>Ticked Sheet</span>`;
+                    let phoneBarHtml = '';
                     if (isSingleStudentSheetOnlyMode && !isUsthadAdmin) {
                         rightHtml = `<span class="text-xs font-extrabold text-emerald-800 bg-emerald-100/90 px-3 py-1 rounded-xl border border-emerald-200"><i class="fa-solid fa-hand-pointer mr-1"></i>Tap boxes</span>`;
                     } else if (isUsthadAdmin) {
-                        rightHtml = `<button onclick="copyStudentSheetLink('${currentClass.id}', '${student.studentId}', '${safeName}')" class="text-[11px] font-extrabold text-emerald-800 bg-white hover:bg-emerald-50 px-2.5 py-1.5 rounded-xl border border-emerald-200 shadow-sm cursor-pointer"><i class="fa-solid fa-link mr-1"></i>Copy Link</button>`;
+                        rightHtml = `<div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="copySpecificClassLink('${currentClass.id}', 'sheets', '${student.studentId}', '${safeName}')" class="text-[11px] font-extrabold text-emerald-800 bg-white hover:bg-emerald-50 px-2.5 py-1.5 rounded-xl border border-emerald-200 shadow-sm cursor-pointer"><i class="fa-solid fa-link mr-1"></i>Link</button>
+                            <button onclick="shareClassOnWhatsApp('${currentClass.id}', '${student.studentId}', '${safeName}', '${sheetP1Id}', 'sheets', ${idxToSave}, '${sheetP1Id}', '${sheetP2Id}')" class="text-[11px] font-bold text-white bg-green-600 hover:bg-green-700 px-2.5 py-1.5 rounded-xl shadow-sm cursor-pointer"><i class="fa-brands fa-whatsapp"></i></button>
+                            <button onclick="openStudentQrModal('${currentClass.id}', '${student.studentId}', '${safeName}')" class="text-[11px] font-bold text-amber-900 bg-amber-100 hover:bg-amber-200 px-2.5 py-1.5 rounded-xl shadow-sm cursor-pointer"><i class="fa-solid fa-qrcode"></i></button>
+                        </div>`;
+                        phoneBarHtml = `<div class="px-4 py-2 bg-slate-50 border-b border-slate-200 flex flex-wrap sm:flex-nowrap items-center gap-2">
+                            <i class="fa-solid fa-phone text-emerald-600 text-xs shrink-0"></i>
+                            <input type="tel" id="${sheetP1Id}" value="${student.phone1 || ''}" placeholder="Phone 1 (e.g. 9876543210)" class="w-full sm:w-1/2 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800 outline-none focus:border-emerald-500">
+                            <input type="tel" id="${sheetP2Id}" value="${student.phone2 || ''}" placeholder="Phone 2 (Optional)" class="w-full sm:w-1/2 px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800 outline-none focus:border-indigo-500">
+                            <button onclick="saveStudentPhones('${currentClass.id}', ${idxToSave}, '${sheetP1Id}', '${sheetP2Id}', false)" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shrink-0 cursor-pointer transition shadow-sm"><i class="fa-solid fa-floppy-disk mr-1"></i>Save No.</button>
+                        </div>`;
                     }
 
                     return `<div class="paper-grid fade-in">
@@ -1789,6 +2737,7 @@
                             </div>
                             ${rightHtml}
                         </div>
+                        ${phoneBarHtml}
                         <div class="overflow-y-auto flex-grow bg-white">
                             <table class="w-full text-left border-collapse">
                                 <thead class="sticky top-0 bg-white shadow-sm z-10">
@@ -1901,6 +2850,7 @@
             document.getElementById('profile-stat-score').innerText = `${stats.percentage}%`;
             document.getElementById('profile-stat-count').innerText = stats.prayedCount;
             document.getElementById('profile-stat-perfect').innerHTML = `${stats.perfectDays} <i class="fa-solid fa-star text-xs"></i>`;
+            document.getElementById('profile-share-btn').onclick = () => copySpecificClassLink(currentClass.id, 'sheets', stId, student.name);
 
             const dates = getDatesForViewMonth();
             const safeName = student.name.replace(/'/g, "\\'");
@@ -1965,11 +2915,13 @@
             if (!allRecords[date][studentName]) allRecords[date][studentName] = {};
             allRecords[date][studentName][prayer] = nextValue;
             allRecords[date][studentName].excused = false;
+            allRecords[date][studentName].openedAt = stamp;
+            allRecords[date][studentName].lastTickedAt = stamp;
             renderAllActiveViews(false);
 
             try {
                 await setDoc(doc(db, 'artifacts', appId, 'public', 'data', `class_records_${currentClass.id}`, date), {
-                    [studentName]: { [prayer]: nextValue, excused: false, lastTickedAt: stamp }
+                    [studentName]: { [prayer]: nextValue, excused: false, openedAt: stamp, lastTickedAt: stamp }
                 }, { merge: true });
             } catch (e) { showToast("Failed to save prayer", "error"); }
         };
@@ -1989,7 +2941,7 @@
         };
 
         // ============================================================================
-        // MANAGE CLASS & STUDENTS
+        // MANAGE CLASS & STUDENTS (WITH TWO PHONE NUMBERS)
         // ============================================================================
         window.openManageClassModal = function() {
             if (!isUsthadAdmin) { handleUsthadButtonClick(); return; }
@@ -2035,15 +2987,23 @@
                 const safeName = student.name.replace(/'/g, "\\'");
                 const icon = student.gender === 'girl' ? 'fa-venus text-pink-500' : 'fa-mars text-blue-500';
                 const bg = student.gender === 'girl' ? 'bg-pink-50' : 'bg-blue-50';
-                return `<li class="p-3 flex justify-between items-center hover:bg-slate-50 rounded-xl transition">
-                    <div class="flex items-center gap-2.5">
-                        <div class="w-8 h-8 rounded-xl ${bg} flex items-center justify-center"><i class="fa-solid ${icon} text-xs"></i></div>
-                        <span class="id-badge">${stId}</span>
-                        <span class="font-bold text-slate-800 text-sm">${student.name}</span>
+                const mPhone1Id = `manage_p1_${index}`, mPhone2Id = `manage_p2_${index}`;
+                return `<li class="p-3 flex flex-col gap-2 hover:bg-slate-50 rounded-xl transition">
+                    <div class="flex justify-between items-center">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-8 h-8 rounded-xl ${bg} flex items-center justify-center"><i class="fa-solid ${icon} text-xs"></i></div>
+                            <span class="id-badge">${stId}</span>
+                            <span class="font-bold text-slate-800 text-sm">${student.name}</span>
+                        </div>
+                        <div class="flex items-center gap-1">
+                            <button onclick="saveStudentPhones('${currentClass.id}', ${index}, '${mPhone1Id}', '${mPhone2Id}', false)" class="text-white bg-emerald-600 hover:bg-emerald-700 px-2.5 py-1 rounded-lg text-xs font-extrabold cursor-pointer"><i class="fa-solid fa-floppy-disk mr-1"></i>Save No.</button>
+                            <button onclick="copySpecificClassLink('${currentClass.id}', 'sheets', '${stId}', '${safeName}')" class="text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg text-xs font-extrabold cursor-pointer"><i class="fa-solid fa-link mr-1"></i>Link</button>
+                            <button onclick="removeStudent(${index})" class="text-red-400 hover:text-red-600 hover:bg-red-50 p-2 rounded-lg cursor-pointer" title="Remove"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-1.5">
-                        <button onclick="copyStudentSheetLink('${currentClass.id}', '${stId}', '${safeName}')" class="text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-lg text-xs font-extrabold cursor-pointer"><i class="fa-solid fa-link mr-1"></i>Link</button>
-                        <button onclick="removeStudent(${index})" class="text-red-400 hover:text-red-600 hover:bg-red-50 p-2 rounded-lg cursor-pointer" title="Remove"><i class="fa-solid fa-trash-can text-xs"></i></button>
+                    <div class="grid grid-cols-2 gap-2 pl-10">
+                        <input type="tel" id="${mPhone1Id}" value="${student.phone1 || ''}" onchange="saveStudentPhones('${currentClass.id}', ${index}, '${mPhone1Id}', '${mPhone2Id}', false)" placeholder="Phone Number 1 (e.g. 9876543210)..." class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold outline-none focus:border-emerald-500">
+                        <input type="tel" id="${mPhone2Id}" value="${student.phone2 || ''}" onchange="saveStudentPhones('${currentClass.id}', ${index}, '${mPhone1Id}', '${mPhone2Id}', false)" placeholder="Phone Number 2 (Optional)..." class="px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold outline-none focus:border-indigo-500">
                     </div>
                 </li>`;
             }).join('');
@@ -2053,8 +3013,12 @@
             if (!currentClass || !isUsthadAdmin) return;
             const nameInput = document.getElementById('new-student-name');
             const idInput = document.getElementById('new-student-id');
+            const p1Input = document.getElementById('new-student-phone1');
+            const p2Input = document.getElementById('new-student-phone2');
             const name = nameInput.value.trim();
             const customId = (idInput.value || '').trim().toUpperCase();
+            const phone1 = (p1Input.value || '').trim();
+            const phone2 = (p2Input.value || '').trim();
             const gender = document.querySelector('input[name="student-gender"]:checked').value;
             if (!name) { showToast("Please enter a student name", "error"); return; }
 
@@ -2072,9 +3036,9 @@
 
             try {
                 await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'classes', currentClass.id), {
-                    students: [...cur, { name, gender, studentId: assignedId, addedAt: new Date().toISOString() }]
+                    students: [...cur, { name, gender, studentId: assignedId, phone1, phone2, addedAt: new Date().toISOString() }]
                 }, { merge: true });
-                nameInput.value = ''; idInput.value = '';
+                nameInput.value = ''; idInput.value = ''; p1Input.value = ''; p2Input.value = '';
                 showToast(`${name} (${assignedId}) added!`, "success");
             } catch (e) { showToast("Failed to add student", "error"); }
         };
@@ -2102,7 +3066,7 @@
             let restored = 0;
             defaults.forEach(def => {
                 if (!updated.some(s => s.name.toLowerCase() === def.name.toLowerCase() || normalizeIdQuery(s.studentId) === normalizeIdQuery(def.studentId))) {
-                    updated.push({ ...def, addedAt: new Date().toISOString() });
+                    updated.push({ ...def, phone1: '', phone2: '', addedAt: new Date().toISOString() });
                     restored++;
                 }
             });
@@ -2118,21 +3082,21 @@
         // ============================================================================
         window.exportDataToCSV = function() {
             if (!authReady || !currentClass) return;
-            let csv = "Date,StudentID,Student,Subh,Luhr,Asr,Magrib,Isha,Excused\n";
+            let csv = "Date,StudentID,Student,Phone1,Phone2,Subh,Luhr,Asr,Magrib,Isha,Excused\n";
             const students = currentClass.students || [];
-            const getIdByName = (name) => {
+            const getMeta = (name) => {
                 const idx = students.findIndex(s => s.name === name);
-                return idx >= 0 ? getStudentId(students[idx], idx, currentClass.name) : 'HIM-000';
+                return idx >= 0 ? { id: getStudentId(students[idx], idx, currentClass.name), p1: students[idx].phone1 || '', p2: students[idx].phone2 || '' } : { id: 'HIM-000', p1: '', p2: '' };
             };
             const dates = Object.keys(allRecords).sort();
             if (dates.length === 0) {
-                getDatesForViewMonth().forEach(d => students.forEach((s, i) => { csv += `${d},${getStudentId(s, i, currentClass.name)},${s.name},0,0,0,0,0,0\n`; }));
+                getDatesForViewMonth().forEach(d => students.forEach((s, i) => { csv += `${d},${getStudentId(s, i, currentClass.name)},${s.name},${s.phone1 || ''},${s.phone2 || ''},0,0,0,0,0,0\n`; }));
             } else {
                 dates.forEach(d => {
                     for (const sName in allRecords[d]) {
-                        const r = allRecords[d][sName];
+                        const r = allRecords[d][sName], m = getMeta(sName);
                         const fmt = v => v === 'excused' ? 'excused' : (v ? '1' : '0');
-                        csv += `${d},${getIdByName(sName)},${sName},${fmt(r.Subh)},${fmt(r.Luhr)},${fmt(r.Asr)},${fmt(r.Magrib)},${fmt(r.Isha)},${r.excused ? '1' : '0'}\n`;
+                        csv += `${d},${m.id},${sName},${m.p1},${m.p2},${fmt(r.Subh)},${fmt(r.Luhr)},${fmt(r.Asr)},${fmt(r.Magrib)},${fmt(r.Isha)},${r.excused ? '1' : '0'}\n`;
                     }
                 });
             }
@@ -2159,9 +3123,9 @@
                         const cols = rows[i].trim().split(',');
                         if (cols.length < 8) continue;
                         const dbDate = cols[0].trim();
-                        const hasId = cols.length >= 9;
+                        const hasPhones = cols.length >= 11, hasId = cols.length >= 9;
                         const student = (hasId ? cols[2] : cols[1]).trim();
-                        const sIdx = cols.length >= 11 ? 5 : (hasId ? 3 : 2);
+                        const sIdx = hasPhones ? 5 : (hasId ? 3 : 2);
                         if (!(currentClass.students || []).some(s => s.name.toLowerCase() === student.toLowerCase())) continue;
                         const parse = v => v === 'excused' ? 'excused' : (v === '1' || v.toLowerCase() === 'true');
                         const exc = cols[sIdx + 5] && (cols[sIdx + 5].trim() === '1' || cols[sIdx + 5].trim().toLowerCase() === 'true');
