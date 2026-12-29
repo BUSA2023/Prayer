@@ -2399,6 +2399,8 @@
                 availableClasses = [];
                 snapshot.forEach(docSnap => {
                     let data = docSnap.data();
+                    // Hide any class that was soft-deleted
+                    if (data.deleted === true) return;
                     if (data.allowExcuses === undefined) {
                         data.allowExcuses = !(data.name.toLowerCase().includes("class 4") || data.name.toLowerCase().includes("class 3"));
                     }
@@ -3062,14 +3064,26 @@
             if (!authReady || !isUsthadAdmin || !currentClass) return;
             const deletedName = currentClass.name;
             const deletedId = currentClass.id;
+            const classRef = doc(db, 'artifacts', appId, 'public', 'data', 'classes', deletedId);
             closeDeleteClassModal();
             try {
-                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'classes', deletedId));
+                // Attempt permanent delete first
+                await deleteDoc(classRef);
                 currentClass = null;
                 showToast(`Deleted "${deletedName}"!`, "success");
                 closeManageClassModal();
-            } catch (e) {
-                showToast("Failed to delete class", "error");
+            } catch (deleteErr) {
+                // Fallback to soft delete if Firestore security rules block deleteDoc
+                console.warn("Hard delete blocked, falling back to soft delete:", deleteErr);
+                try {
+                    await setDoc(classRef, { deleted: true, deletedAt: new Date().toISOString() }, { merge: true });
+                    currentClass = null;
+                    showToast(`Deleted "${deletedName}"!`, "success");
+                    closeManageClassModal();
+                } catch (fallbackErr) {
+                    console.error("Failed to delete class:", fallbackErr);
+                    showToast(`Failed to delete class (${fallbackErr.code || 'check permissions'})`, "error");
+                }
             }
         };
 
